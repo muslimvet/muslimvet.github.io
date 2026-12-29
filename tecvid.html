@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Təcvid — 30 gündə Quran oxumaq</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1e4;--card:#fffdf7;--ink:#1f2a24;--mute:#6b756f;--line:#e4dcc8;
+  --brand:#0f5c45;--brand2:#c9a227;--ok:#15803d;--bad:#b91c1c;
+  --g:#15955a;--i:#d97706;--k:#9333ea;--z:#0d9488;--q:#2563eb;--m:#dc2626;--s:#9ca3af;--t:#92400e;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#101814;--card:#18231d;--ink:#ecebe4;--mute:#9aa69f;--line:#2a3830;
+  --brand:#3fb68b;--brand2:#e0bd4a;--ok:#4ade80;--bad:#f87171;
+  --g:#34d399;--i:#fbbf24;--k:#c084fc;--z:#2dd4bf;--q:#60a5fa;--m:#f87171;--s:#7c8882;--t:#e0a36b;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:22px;margin:0}h2{font-size:19px;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.ar{font-family:Amiri,"Scheherazade New","Traditional Arabic","Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate;font-size:1.5em;line-height:2}
+.ar.big{font-size:44px;line-height:2.1;display:block;text-align:center}
+.ar.huge{font-size:72px;line-height:1.8}
+.c-g{color:var(--g)}.c-i{color:var(--i)}.c-k{color:var(--k)}.c-z{color:var(--z)}
+.c-q{color:var(--q)}.c-m{color:var(--m)}.c-s{color:var(--s)}.c-t{color:var(--t)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){button{color:#08130e}}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
+button.sm{padding:6px 12px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stats{display:flex;gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:center;min-width:64px}
+.stat b{display:block;font-size:18px;color:var(--brand)}.stat span{font-size:11px;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.day{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day small{font-weight:400;font-size:10px;color:var(--mute)}
+.day.done{background:var(--brand);color:#fff;border-color:var(--brand)}.day.done small{color:#fff}
+@media (prefers-color-scheme:dark){.day.done,.day.done small{color:#08130e}}
+.day.now{border:2px solid var(--brand2);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand2) 25%,transparent)}
+.day.lock{opacity:.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+/* animasiya səhnəsi */
+.stage{background:color-mix(in srgb,var(--brand) 7%,var(--card));border:1px dashed var(--line);border-radius:14px;padding:14px;margin:12px 0;text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.cap{font-size:13px;color:var(--mute)}
+.dots{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--brand);transition:all .2s}
+.dot.on{background:var(--brand2);border-color:var(--brand2);transform:scale(1.2)}
+.hold{text-shadow:0 0 18px var(--brand2)}
+.wave{height:22px;display:flex;gap:3px;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.wave.on{opacity:1}.wave i{width:4px;height:6px;background:var(--g);border-radius:2px;animation:wv .5s infinite alternate}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}
+@keyframes wv{to{height:22px}}
+.morph{position:relative;width:100%;height:120px}
+.morph>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:mA 5s infinite}
+.morph>div+div{animation-name:mB}
+@keyframes mA{0%,40%{opacity:1;transform:none}50%,90%{opacity:0;transform:translateX(-30px) scale(.9)}100%{opacity:1}}
+@keyframes mB{0%,40%{opacity:0;transform:translateX(30px) scale(.9)}50%,90%{opacity:1;transform:none}100%{opacity:0}}
+.tag{display:inline-block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;background:var(--brand);color:#fff;border-radius:6px;padding:1px 8px}
+@media (prefers-color-scheme:dark){.tag{color:#08130e}}
+.tag.b{background:var(--brand2)}
+.bounce{display:inline-block;animation:bn 1.1s infinite;color:var(--q)}
+@keyframes bn{0%,55%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(-26px) scale(1.1)}35%{transform:translateY(0) scale(1.15,.85)}45%{transform:translateY(-8px)}}
+.pair{display:flex;gap:30px;justify-content:center;align-items:flex-end}
+.heavy{display:inline-block;animation:hv 2s infinite;color:var(--t)}
+.light{display:inline-block;animation:lt 2s infinite;color:var(--z)}
+@keyframes hv{50%{transform:scale(1.35);text-shadow:0 0 1px currentColor,2px 2px 0 currentColor}}
+@keyframes lt{50%{transform:scale(.85);opacity:.75}}
+.pop span{display:inline-block;margin:0 8px;opacity:0;animation:pp .5s forwards}
+@keyframes pp{from{opacity:0;transform:translateY(20px) scale(.5)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bounce,.heavy,.light,.wave i{animation:none}.morph>div{animation-duration:10s}}
+.ex{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.ex:first-of-type{border-top:0}.ex .ar{font-size:32px}
+.ayah{border-top:1px solid var(--line);padding:6px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ayah .ar{font-size:28px;flex:1;text-align:right}
+.play{flex:none;width:38px;height:38px;padding:0;border-radius:50%}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.note{background:color-mix(in srgb,var(--brand2) 14%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:middle}
+td .ar{font-size:24px}
+footer{margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<audio id="aud" preload="none"></audio>
+<script>
+/* ============ Təcvid rəngləmə ============ */
+const MARK=/[\u064B-\u0653\u0670]/, LET=/[\u0621-\u064A]/;
+function parse(s,end){
+  const t=[];let cls='',explicit=false;
+  for(let i=0;i<s.length;i++){const ch=s[i];
+    if(ch==='['&&s[i+2]===':'){cls=s[i+1];i+=2;explicit=true;continue}
+    if(ch===']'){cls='';continue}
+    if(MARK.test(ch)&&t.length)t[t.length-1].m+=ch;else t.push({b:ch,m:'',c:cls});
+  }
+  if(!explicit)auto(t,end);
+  return t;
+}
+function auto(t,end){
+  const nxt=(i,tan)=>{let j=i+1,cross=false;
+    while(j<t.length&&(t[j].b===' '||(tan&&!cross&&'اى'.includes(t[j].b)&&t[j].m.replace('\u0670','')===''))){if(t[j].b===' ')cross=true;j++}
+    return [t[j],cross]};
+  t.forEach((k,i)=>{ if(!LET.test(k.b))return;
+    const suk=k.m.includes('\u0652'),sh=k.m.includes('\u0651'),tan=/[\u064B-\u064D]/.test(k.m);
+    if('نم'.includes(k.b)&&sh)k.c='g';
+    else if('قطبجد'.includes(k.b)&&suk)k.c='q';
+    if(k.m.includes('\u0653'))k.c='m';
+    if((k.b==='ن'&&suk)||tan){const [n,cross]=nxt(i,tan);
+      if(n&&LET.test(n.b)&&!(n.b==='ا'&&n.m==='')){const b=n.b;
+        k.c='ءأإؤئآهعحغخ'.includes(b)?'z':b==='ب'?'k':'يومن'.includes(b)?(cross?'g':'z'):'لر'.includes(b)?(cross?'s':'z'):'i';}
+    }
+    if(k.b==='م'&&suk){const [n]=nxt(i,false);if(n){if(n.b==='ب')k.c='i';else if(n.b==='م')k.c='g'}}
+  });
+  if(end){for(let i=t.length-1;i>=0;i--)if(LET.test(t[i].b)){if('قطبجد'.includes(t[i].b))t[i].c='q';break}}
+}
+function arHTML(s,end){
+  const t=parse(s,end);let h='',cur=null,buf='';
+  const flush=()=>{if(buf)h+=cur?`<span class="c-${cur}">${buf}</span>`:buf;buf=''};
+  t.forEach(k=>{if(k.c!==cur){flush();cur=k.c}buf+=k.b+k.m});flush();return h;
+}
+const A=(s,cls='')=>`<span class="ar ${cls}">${arHTML(s)}</span>`;
+
+/* ============ Surələr (oxu məşqi üçün) ============ */
+const SUR={
+1:{n:'Fatihə',a:['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ','الرَّحْمَٰنِ الرَّحِيمِ','مَالِكِ يَوْمِ الدِّينِ','إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ','صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّآلِّينَ']},
+97:{n:'Qədr',a:['إِنَّا أَنْزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ','وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ','لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ','تَنَزَّلُ الْمَلَآئِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِمْ مِنْ كُلِّ أَمْرٍ','سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ']},
+103:{n:'Əsr',a:['وَالْعَصْرِ','إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ','إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ']},
+105:{n:'Fil',a:['أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ','أَلَمْ يَجْعَلْ كَيْدَهُمْ فِي تَضْلِيلٍ','وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ','تَرْمِيهِمْ بِحِجَارَةٍ مِنْ سِجِّيلٍ','فَجَعَلَهُمْ كَعَصْفٍ مَأْكُولٍ']},
+106:{n:'Qureyş',a:['لِإِيلَافِ قُرَيْشٍ','إِيلَافِهِمْ رِحْلَةَ الشِّتَآءِ وَالصَّيْفِ','فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ','الَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ']},
+108:{n:'Kövsər',a:['إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ','فَصَلِّ لِرَبِّكَ وَانْحَرْ','إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ']},
+109:{n:'Kafirun',a:['قُلْ يَا أَيُّهَا الْكَافِرُونَ','لَا أَعْبُدُ مَا تَعْبُدُونَ','وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ','وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ','وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ','لَكُمْ دِينُكُمْ وَلِيَ دِينِ']},
+110:{n:'Nəsr',a:['إِذَا جَآءَ نَصْرُ اللَّهِ وَالْفَتْحُ','وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا','فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا']},
+111:{n:'Məsəd',a:['تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ','مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ','سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ','وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ','فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ']},
+112:{n:'İxlas',a:['قُلْ هُوَ اللَّهُ أَحَدٌ','اللَّهُ الصَّمَدُ','لَمْ يَلِدْ وَلَمْ يُولَدْ','وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ']},
+113:{n:'Fələq',a:['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','مِنْ شَرِّ مَا خَلَقَ','وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ','وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ','وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ']},
+114:{n:'Nas',a:['قُلْ أَعُوذُ بِرَبِّ النَّاسِ','مَلِكِ النَّاسِ','إِلَٰهِ النَّاسِ','مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ','الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ','مِنَ الْجِنَّةِ وَالنَّاسِ']}
+};
+
+/* ============ 30 günlük proqram ============ */
+const Q=(q,o,c)=>({q,o,c});
+const DAYS=[
+{t:'Təcvid nədir? Hərəkə ölçüsü',read:1,task:'Fatihəni yavaş oxu. Hər qısa saiti eyni uzunluqda — bir «vuruş» qədər saxla.',
+ slides:[
+ {h:'Təcvid — hər hərfin haqqını vermək',p:'Təcvid Quranı Peyğəmbərin (s) oxuduğu kimi oxumağın qaydalarıdır: hər hərf öz yerindən çıxır və öz uzunluğu qədər səslənir. Sən hərfləri tanıyırsan — indi onların <b>uzunluğunu</b>, <b>birləşməsini</b> və <b>səs keyfiyyətini</b> öyrənəcəyik.',an:{a:'pop',l:'ت ج و ي د'}},
+ {h:'Ölçü vahidi: 1 hərəkə',p:'Təcviddə vaxt «hərəkə» ilə ölçülür. 1 hərəkə — bir barmağı açmaq və ya yummaq müddətidir (təxminən yarım saniyə). Fəthə, kəsrə, dammə — hər biri düz <b>1 hərəkə</b> çəkir.',an:{a:'beats',w:'[m:بَ]',n:1,cap:'bə — 1 hərəkə'}},
+ {h:'Üç qısa sait',p:'Fəthə ağzı açır (ə/a), kəsrə aşağı çəkir (i), dammə dodaqları yumrulayır (u). Saiti tam, aydın de — yarımçıq udma.',an:{a:'pop',l:'بَ بِ بُ'}},
+ {h:'Qızıl qayda',p:'Qısanı uzatma, uzunu qısaltma — məna dəyişir. '+A('كَتَبَ')+' «yazdı», '+A('كَاتَبَ')+' isə «yazışdı» deməkdir.',an:{a:'morph',from:'كَتَبَ',to:'كَ[m:ا]تَبَ',l1:'qısa: kətəbə',l2:'uzun: kəətəbə'}}],
+ ex:[{a:'خَلَقَ',tr:'xaləqa',r:'Qısa sait (1 hərəkə)',ref:[113,2]},{a:'مَلِكِ',tr:'məliki',r:'Qısa sait (1 hərəkə)',ref:[114,2]},{a:'كَسَبَ',tr:'kəsəbə',r:'Qısa sait (1 hərəkə)',ref:[111,2]}],
+ quiz:[Q('Təcviddə uzunluq nə ilə ölçülür?',['Hərəkə ilə','Saniyə ilə','Nəfəs ilə'],0),Q('Bir qısa sait (fəthə, kəsrə, dammə) neçə hərəkədir?',['1','2','4'],0),Q('Qısa saiti uzatsan nə baş verə bilər?',['Heç nə','Sözün mənası dəyişə bilər','Oxu daha gözəl olar'],1)]},
+
+{t:'Sükun və şəddə',read:112,task:'İxlas surəsində bütün sükunlu və şəddəli hərfləri tap, şəddədə hərfi «sıxaraq» oxu.',
+ slides:[
+ {h:'Sükun — saitsiz hərf',p:'Sükunlu hərfin öz saiti yoxdur, əvvəlki hərfə bağlanıb bir hecada oxunur. Sükunlu hərfə əlavə sait qoşma: «qul», «qulu» yox.',an:{a:'morph',from:'قُ + لْ',to:'قُلْ',l1:'iki hərf',l2:'bir heca: qul'}},
+ {h:'Şəddə — iki hərf birdə',p:'Şəddəli hərf əslində iki eyni hərfdir: birincisi sükunlu, ikincisi hərəkəli. Hərfin üstündə bir an dayanıb sonra aç.',an:{a:'morph',from:'رَ[z:بْ] + بِ',to:'رَ[g:بِّ]',l1:'yazılışın əsli',l2:'oxunur: rab-bi'}},
+ {h:'Tez-tez edilən səhv',p:'Şəddəni tək hərf kimi oxumaq (rabi) və ya sükunlu hərfi «titrətmək». İstisna beş hərf var — onları 7-ci gün (qəlqələ) öyrənəcəksən.',an:{a:'beats',w:'إِ[g:يَّ]اكَ',n:2,cap:'iy-yəə-kə: «y» üstündə dayan'}}],
+ ex:[{a:'قُ[z:لْ]',tr:'qul',r:'Sükun',ref:[112,1]},{a:'رَ[g:بِّ]',tr:'rabbi',r:'Şəddə',ref:[1,2]},{a:'إِ[g:يَّ]اكَ',tr:'iyyəəkə',r:'Şəddə',ref:[1,5]},{a:'لَ[z:مْ] يَلِ[z:دْ]',tr:'ləm yəlid',r:'Sükun',ref:[112,3]}],
+ quiz:[Q('Şəddəli hərf əslində nədir?',['Uzun sait','İki eyni hərf: sakin + hərəkəli','Oxunmayan hərf'],1),Q('قُلْ necə oxunur?',['qulu','qul','quul'],1),Q('رَبِّ sözündə neçə «b» səsi var?',['1','2','3'],1)]},
+
+{t:'Tənvin',read:111,task:'Məsəd surəsində tənvinləri tap: lәhәbin, nəərən, hablun, məsədin.',
+ slides:[
+ {h:'Tənvin = sait + «n»',p:'Söz sonundakı iki fəthə, iki kəsrə, iki dammə — yazılmayan sakin nun səsidir: <b>-ən, -in, -un</b>.',an:{a:'pop',l:'بً بٍ بٌ'}},
+ {h:'Yazılır belə, oxunur belə',p:'Tənvindəki nun yazıda yoxdur, amma səsdə var. Sonrakı günlərdə öyrənəcəyin «nun sakin» qaydalarının hamısı tənvinə də aiddir.',an:{a:'morph',from:'أَحَدٌ',to:'أَحَدُ[g:نْ]',l1:'yazılır',l2:'oxunur: əhadun'}},
+ {h:'Fəthə tənvinində əlif',p:'İki fəthə adətən əliflə yazılır: '+A('نَارًا')+'. Keçərkən əlif oxunmur (nəəran), dayananda isə tənvin düşür, əlif oxunur (nəəraa). Dayanma qaydaları 26-cı gündədir.',an:{a:'morph',from:'نَارًا',to:'نَارَ[g:نْ]',l1:'yazılır',l2:'keçəndə: nəəran'}}],
+ ex:[{a:'أَحَ[g:دٌ]',tr:'əhadun',r:'Tənvin',ref:[112,1]},{a:'لَهَ[g:بٍ]',tr:'ləhəbin',r:'Tənvin',ref:[111,1]},{a:'نَا[g:رًا]',tr:'nəəran',r:'Tənvin',ref:[111,3]},{a:'حَبْ[g:لٌ]',tr:'hablun',r:'Tənvin',ref:[111,5]}],
+ quiz:[Q('Tənvin hansı səsi əlavə edir?',['Sakin «m»','Sakin «n»','Uzun sait'],1),Q('لَهَبٍ necə oxunur (keçərkən)?',['ləhəbi','ləhəbin','ləhəbii'],1),Q('Tənvin sözün harasında olur?',['Əvvəlində','Ortasında','Sonunda'],2)]},
+
+{t:'Təbii mədd — 2 hərəkə',read:1,task:'Fatihədə hər uzatma hərfini düz 2 hərəkə çək: əl-ʿaaləmiin, ər-rahiim, məəliki.',
+ slides:[
+ {h:'Üç uzatma hərfi',p:'<b>Əlif</b> (əvvəli fəthə), <b>vav</b> sakin (əvvəli dammə), <b>ya</b> sakin (əvvəli kəsrə) — öz saitini uzadır.',an:{a:'pop',l:'ـَا ـُو ـِي'}},
+ {h:'Düz 2 hərəkə',p:'Təbii mədd nə az, nə çox — 2 hərəkədir. İki barmaq hərəkəti qədər say.',an:{a:'beats',w:'قَ[m:ا]لَ',n:2,cap:'qaa-lə'}},
+ {h:'Vav və ya ilə',p:'Eyni ölçü: '+A('يَقُ[m:و]لُ')+' yəquulu, '+A('قِ[m:ي]لَ')+' qiilə.',an:{a:'beats',w:'يَقُ[m:و]لُ',n:2,cap:'yə-quu-lu'}},
+ {h:'Niyə «təbii»?',p:'Çünki səbəbi yoxdur — nə həmzə, nə sükun. Səbəb gələndə mədd 4–6 hərəkəyə qədər uzanır (21–24-cü günlər).',an:{a:'morph',from:'مَلِكِ',to:'مَ[m:ا]لِكِ',l1:'məliki — hökmdar',l2:'məəliki — sahib'}}],
+ ex:[{a:'مَ[m:ا]لِكِ',tr:'məəliki',r:'Təbii mədd (2 hərəkə)',ref:[1,4]},{a:'الرَّحِ[m:ي]مِ',tr:'ər-rahiimi',r:'Təbii mədd (2 hərəkə)',ref:[1,3]},{a:'أَعُ[m:و]ذُ',tr:'əʿuuzu',r:'Təbii mədd (2 hərəkə)',ref:[113,1]},{a:'يُ[m:و]لَدْ',tr:'yuuləd',r:'Təbii mədd (2 hərəkə)',ref:[112,3]}],
+ quiz:[Q('Təbii mədd neçə hərəkədir?',['1','2','6'],1),Q('Vav nə vaxt uzatma hərfi olur?',['Sakin olub əvvəli dammə olanda','Fəthəli olanda','Həmişə'],0),Q('Bunlardan hansında mədd var?',['كَتَبَ','قَالَ','قُلْ'],1)]},
+
+{t:'Lin hərfləri və kiçik əlif',read:106,task:'Qureyş surəsində lin hərflərini tap: qureyş, əs-sayf, əl-beyt, xavf.',
+ slides:[
+ {h:'Lin — yumşaq vav və ya',p:'Vav və ya sakin olub əvvəli <b>fəthə</b> olarsa, uzatma deyil, «lin» hərfidir: av, ay. Keçərkən uzadılmır.',an:{a:'morph',from:'خَ[z:وْ]فٍ',to:'بَ[z:يْ]تِ',l1:'xavf',l2:'beyt'}},
+ {h:'Kiçik (xəncər) əlif',p:'Hərfin üstündəki kiçik şaquli xətt — yazılmayan əlifdir və təbii mədd kimi 2 hərəkə oxunur.',an:{a:'beats',w:'الرَّحْ[m:مَٰ]نِ',n:2,cap:'ər-rah-məə-ni'}},
+ {h:'Əlif-məqsurə',p:'Söz sonunda nöqtəsiz ya (ى) fəthədən sonra əlif kimi oxunur: '+A('أَغْنَ[m:ىٰ]')+' əğnəə, '+A('حَتَّ[m:ىٰ]')+' hattəə.',an:{a:'beats',w:'هَ[m:ٰ]ذَا',n:2,cap:'həə-zəə'}}],
+ ex:[{a:'قُرَ[z:يْ]شٍ',tr:'qureyşin',r:'Lin hərfi',ref:[106,1]},{a:'خَ[z:وْ]فٍ',tr:'xavfin',r:'Lin hərfi',ref:[106,4]},{a:'إِ[m:لَٰ]هِ',tr:'iləəhi',r:'Kiçik əlif (2 hərəkə)',ref:[114,3]},{a:'الرَّحْ[m:مَٰ]نِ',tr:'ər-rahməəni',r:'Kiçik əlif (2 hərəkə)',ref:[1,3]}],
+ quiz:[Q('Lin hərfi hansıdır?',['Sakin vav/ya, əvvəli fəthə','Sakin vav, əvvəli dammə','Şəddəli ya'],0),Q('Kiçik əlif neçə hərəkə oxunur?',['Oxunmur','1','2'],2),Q('بَيْتِ sözündəki «ya» keçərkən uzadılırmı?',['Bəli, 2 hərəkə','Xeyr, lin hərfidir','Bəli, 6 hərəkə'],1)]},
+
+{t:'Təkrar 1: ölçü və uzunluq',read:1,task:'Fatihəni qari ilə birgə oxu: əvvəl dinlə, sonra ayəni özün təkrarla.',
+ slides:[
+ {h:'İlk 5 günün xülasəsi',p:'<table><tr><th>Nə</th><th>Uzunluq</th></tr><tr><td>Qısa sait</td><td>1 hərəkə</td></tr><tr><td>Sükun</td><td>saitsiz, əvvəlkinə bağlı</td></tr><tr><td>Şəddə</td><td>sakin + hərəkəli</td></tr><tr><td>Tənvin</td><td>sait + «n»</td></tr><tr><td>Təbii mədd, kiçik əlif</td><td>2 hərəkə</td></tr><tr><td>Lin</td><td>uzadılmır (keçərkən)</td></tr></table>',an:{a:'beats',w:'الْعَ[m:ا]لَمِ[m:ي]نَ',n:2,cap:'hər mədd — 2 hərəkə'}},
+ {h:'Öz-özünü yoxla',p:'Bir ayəni yaz, hər hecanın üstünə neçə hərəkə olduğunu qeyd et, sonra əl ilə sayaraq oxu. Ritm bərabər olmalıdır.',an:{a:'beats',w:'نَسْتَعِ[m:ي]نُ',n:2,cap:'nəs-tə-ʿii-nu'}}],
+ ex:[{a:'الْعَ[m:ا]لَمِ[m:ي]نَ',tr:'əl-ʿaaləmiinə',r:'Təbii mədd (2 hərəkə)',ref:[1,2]},{a:'يَ[z:وْ]مِ',tr:'yəvmi',r:'Lin hərfi',ref:[1,4]},{a:'ال[g:دِّ]ينِ',tr:'əd-diini',r:'Şəddə',ref:[1,4]}],
+ quiz:[Q('إِيَّاكَ sözündə hansı ikisi var?',['Şəddə və təbii mədd','Tənvin və lin','Yalnız sükun'],0),Q('يَوْمِ sözündəki vav nədir?',['Uzatma hərfi','Lin hərfi','Oxunmur'],1),Q('Şəddəli hərfdə nə edirik?',['Hərfi ikiqat — sıxıb açırıq','Saiti uzadırıq','Hərfi buraxırıq'],0)]},
+
+{t:'Qəlqələ — titrəyən hərflər',read:113,task:'Fələq surəsinin hər ayəsi qəlqələ hərfi ilə bitir. Dayananda güclü titrəyişlə oxu.',
+ slides:[
+ {h:'Beş hərf: قطب جد',p:'Qaf, ta (ط), ba, cim, dal sakin olanda səs boğulmasın deyə məxrəcdə kiçik <b>sıçrayış</b> edilir. Sait əlavə etmə — «əqə» yox, sadəcə titrəyiş.',an:{a:'pop',l:'ق ط ب ج د'}},
+ {h:'Kiçik qəlqələ',p:'Hərf söz ortasında sakindirsə — yüngül titrəyiş.',an:{a:'bounce',l:'جْ',w:'يَ[q:جْ]عَلْ',cap:'yəc-ʿal'}},
+ {h:'Böyük qəlqələ',p:'Söz sonunda dayananda (xüsusən şəddəli olanda: '+A('وَتَ[q:بَّ]')+') — daha güclü.',an:{a:'bounce',l:'قْ',w:'الْفَلَ[q:قِ]',cap:'dayananda: əl-fələq'}}],
+ ex:[{a:'يَ[q:جْ]عَلْ',tr:'yəcʿal',r:'Qəlqələ',ref:[105,2]},{a:'الْفَلَ[q:قِ]',tr:'əl-fələq (dayananda)',r:'Qəlqələ',ref:[113,1]},{a:'لَمْ يَلِ[q:دْ]',tr:'ləm yəlid',r:'Qəlqələ',ref:[112,3]},{a:'الْأَ[q:بْ]تَرُ',tr:'əl-əbtəru',r:'Qəlqələ',ref:[108,3]}],
+ quiz:[Q('Qəlqələ hərfləri hansılardır?',['ق ط ب ج د','ي ر م ل و ن','ء ه ع ح غ خ'],0),Q('Qəlqələ nə vaxt olur?',['Hərf sakin olanda','Hərf fəthəli olanda','Həmişə'],0),Q('Hansı daha güclüdür?',['Söz ortasındakı','Dayananda söz sonundakı','Fərq yoxdur'],1)]},
+
+{t:'Nun sakin: İzhar',read:108,task:'Kövsər surəsində «vənhar» sözündə nunu aydın, ğunnəsiz oxu.',
+ slides:[
+ {h:'Nun sakin və tənvinin 4 halı',p:'Sakin nun (نْ) və tənvindən sonra hansı hərf gəlir? Buna görə dörd qayda var: <b>izhar, idğam, iqlab, ixfa</b>. Bu gün — birincisi.',an:{a:'pop',l:'نْ ـً ـٍ ـٌ'}},
+ {h:'İzhar — aydın oxumaq',p:'Sonra altı <b>boğaz hərfindən</b> biri gəlsə, nun aydın, burun səsi uzadılmadan oxunur.',an:{a:'pop',l:'ء ه ع ح غ خ'}},
+ {h:'Nümunə',p:'Nunu deyib dərhal boğaz hərfinə keç — arada nə fasilə, nə ğunnə.',an:{a:'morph',from:'أَ[z:نْ]عَمْتَ',to:'مِ[z:نْ] خَوْفٍ',l1:'ən-ʿamtə',l2:'min xavf'}}],
+ ex:[{a:'أَ[z:نْ]عَمْتَ',tr:'ənʿamtə',r:'İzhar',ref:[1,7]},{a:'مِ[z:نْ] خَوْفٍ',tr:'min xavfin',r:'İzhar',ref:[106,4]},{a:'كُفُ[z:وًا] أَحَدٌ',tr:'kufuvən əhad',r:'İzhar',ref:[112,4]},{a:'سَلَا[z:مٌ] هِيَ',tr:'sələəmun hiyə',r:'İzhar',ref:[97,5]},{a:'وَا[z:نْ]حَرْ',tr:'vənhar',r:'İzhar',ref:[108,2]}],
+ quiz:[Q('İzhar hərfləri haradan çıxır?',['Dodaqlardan','Boğazdan','Dilin ucundan'],1),Q('مِنْ خَوْفٍ — nun necə oxunur?',['Aydın, ğunnəsiz','Gizli, ğunnə ilə','Oxunmur'],0),Q('Hansı izhar hərfi DEYİL?',['ع','ب','ح'],1)]},
+
+{t:'İdğam — ğunnə ilə',read:111,task:'Məsəd: «ləhəbiv-vətəbb», «hablum-mim-məsəd» — nunu növbəti hərfə qat.',
+ slides:[
+ {h:'İdğam — qatmaq',p:'Nun sakin/tənvin sözün <b>sonunda</b>, növbəti söz isə <b>ي ن م و</b> hərflərindən biri ilə başlayırsa, nun həmin hərfə qatılır.',an:{a:'pop',l:'ي ن م و'}},
+ {h:'Nun yox olur, ğunnə qalır',p:'Növbəti hərf şəddəli kimi oxunur və burundan 2 hərəkə <b>ğunnə</b> edilir.',an:{a:'morph',from:'مِ[g:نْ] مَسَدٍ',to:'مِ[g:مَّ]سَدٍ',l1:'yazılır',l2:'oxunur: mim-məsəd'}},
+ {h:'Ğunnəni say',p:'Burun səsi düz 2 hərəkə.',an:{a:'beats',w:'مَ[g:نْ يَ]قُولُ',n:2,nasal:1,cap:'məy-yəquulu'}},
+ {h:'İstisna: bir sözün içində',p:'Nun və bu hərflər eyni sözdədirsə, idğam olmur — izhar edilir: '+A('دُنْيَا')+'، '+A('بُنْيَانٌ')+'، '+A('قِنْوَانٌ')+'، '+A('صِنْوَانٌ')+'.',an:{a:'morph',from:'دُ[z:نْ]يَا',to:'دُ[z:نْ]يَا',l1:'dun-yəə',l2:'«duyyə» deyil!'}}],
+ ex:[{a:'مِ[g:نْ] مَسَدٍ',tr:'mim-məsəd',r:'İdğam (ğunnə ilə)',ref:[111,5]},{a:'لَهَ[g:بٍ] وَتَبَّ',tr:'ləhəbiv-vətəbb',r:'İdğam (ğunnə ilə)',ref:[111,1]},{a:'خَيْ[g:رٌ] مِنْ',tr:'xayrum-min',r:'İdğam (ğunnə ilə)',ref:[97,3]},{a:'مَ[g:نْ] يَقُولُ',tr:'məy-yəquulu',r:'İdğam (ğunnə ilə)',ref:[2,8]}],
+ quiz:[Q('Ğunnəli idğam hərfləri?',['ي ن م و','ل ر','ب'],0),Q('Ğunnə neçə hərəkədir?',['1','2','4'],1),Q('دُنْيَا sözündə nə edilir?',['İdğam','İzhar — çünki bir sözdədir','İqlab'],1)]},
+
+{t:'İdğam — ğunnəsiz',read:112,task:'İxlas: «yəkul-ləhu» — nunu tam at, lamı şəddəli oxu, ğunnə etmə.',
+ slides:[
+ {h:'Lam və ra',p:'Nun sakin/tənvindən sonra <b>ل</b> və ya <b>ر</b> gəlsə, nun tamamilə yox olur — ğunnə də qalmır.',an:{a:'pop',l:'ل ر'}},
+ {h:'Tam qatılma',p:'Növbəti hərf şəddəli oxunur, burun səsi yoxdur.',an:{a:'morph',from:'مِ[s:نْ] رَبِّهِمْ',to:'مِ[g:رَّ]بِّهِمْ',l1:'yazılır',l2:'oxunur: mir-rabbihim'}},
+ {h:'Altı idğam hərfi',p:'Hamısını yadda saxlamaq üçün: <b>يَرْمَلُونَ</b>. ي ن م و — ğunnə ilə, ل ر — ğunnəsiz.',an:{a:'pop',l:'ي ر م ل و ن'}}],
+ ex:[{a:'يَكُ[s:نْ] لَهُ',tr:'yəkul-ləhu',r:'İdğam (ğunnəsiz)',ref:[112,4]},{a:'مِ[s:نْ] رَبِّهِمْ',tr:'mir-rabbihim',r:'İdğam (ğunnəsiz)',ref:[2,5]},{a:'هُ[s:دًى] لِلْمُتَّقِينَ',tr:'hudəl-lilmuttəqiin',r:'İdğam (ğunnəsiz)',ref:[2,2]},{a:'غَفُو[s:رٌ] رَحِيمٌ',tr:'ğafuurur-rahiim',r:'İdğam (ğunnəsiz)'}],
+ quiz:[Q('Ğunnəsiz idğam hərfləri?',['ل ر','ي و','م ن'],0),Q('مِنْ رَبِّهِمْ necə oxunur?',['min rabbihim','mir-rabbihim','mim-rabbihim'],1),Q('Bu idğamda burun səsi varmı?',['Bəli, 2 hərəkə','Xeyr'],1)]},
+
+{t:'İqlab — nun mimə çevrilir',read:105,task:'Bu gün əlavə olaraq «mim-baʿdi», «səmiiʿum-basiir» ifadələrini 10 dəfə təkrarla.',
+ slides:[
+ {h:'Tək hərf: ب',p:'Nun sakin/tənvindən sonra <b>ba</b> gəlsə, nun <b>mim</b> səsinə çevrilir.',an:{a:'pop',l:'نْ ← مْ + ب'}},
+ {h:'Çevrilmə',p:'Dodaqlar yüngülcə bağlanır, 2 hərəkə ğunnə edilir, sonra ba oxunur. Mushafda nunun üstündə kiçik «م» yazılır.',an:{a:'morph',from:'مِ[k:نْ] بَعْدِ',to:'مِ[k:مْ] بَعْدِ',l1:'yazılır',l2:'oxunur: mim-baʿdi'}},
+ {h:'Ğunnəni say',p:'Tənvində də eynidir.',an:{a:'beats',w:'سَمِي[k:عٌ] بَصِيرٌ',n:2,nasal:1,cap:'səmiiʿum-basiir'}}],
+ ex:[{a:'مِ[k:نْ] بَعْدِ',tr:'mim-baʿdi',r:'İqlab',ref:[2,27]},{a:'سَمِي[k:عٌ] بَصِيرٌ',tr:'səmiiʿum-basiir',r:'İqlab',ref:[31,28]},{a:'أَ[k:نْ]بِئْهُمْ',tr:'əmbi\'hum',r:'İqlab',ref:[2,33]},{a:'لَيُ[k:نْ]بَذَنَّ',tr:'ləyumbəzənnə',r:'İqlab',ref:[104,4]}],
+ quiz:[Q('İqlab hərfi hansıdır?',['م','ب','و'],1),Q('İqlabda nun hansı səsə çevrilir?',['Lam','Mim','Ya'],1),Q('İqlabda ğunnə varmı?',['Bəli, 2 hərəkə','Xeyr'],0)]},
+
+{t:'İxfa — gizlətmək',read:97,task:'Qədr surəsi: «ənzəlnəəhu», «min kulli» — dili damağa vurmadan burun səsi ilə keç.',
+ slides:[
+ {h:'Qalan 15 hərf',p:'İzhar (6), idğam (6), iqlab (1) hərflərindən başqa qalan hamısı ixfa hərfidir.',an:{a:'pop',l:'ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك'}},
+ {h:'Nə tam aydın, nə tam qatılmış',p:'Nunu deyərkən dilin ucu damağa <b>dəymir</b>; ağız növbəti hərfə hazırlaşır, səs burundan 2 hərəkə çıxır.',an:{a:'beats',w:'أَ[i:نْ]تُمْ',n:2,nasal:1,cap:'ə(n)-tum'}},
+ {h:'Qalın və incə ixfa',p:'Növbəti hərf qalındırsa (ص ض ط ظ ق), ğunnə də qalın olur: '+A('مِ[i:نْ] قَبْلُ')+'. İncədirsə — incə: '+A('مِ[i:نْ] شَرِّ')+'.',an:{a:'morph',from:'مِ[i:نْ] شَرِّ',to:'مِ[i:نْ] كُلِّ',l1:'mi(n) şərri',l2:'mi(n) kulli'}}],
+ ex:[{a:'أَ[i:نْ]تُمْ',tr:'ə(n)tum',r:'İxfa',ref:[109,3]},{a:'مِ[i:نْ] شَرِّ',tr:'mi(n) şərri',r:'İxfa',ref:[113,2]},{a:'أَ[i:نْ]زَلْنَاهُ',tr:'ə(n)zəlnəəhu',r:'İxfa',ref:[97,1]},{a:'الْإِ[i:نْ]سَانَ',tr:'əl-i(n)səənə',r:'İxfa',ref:[103,2]},{a:'نَا[i:رًا] ذَاتَ',tr:'nəəra(n) zəətə',r:'İxfa',ref:[111,3]}],
+ quiz:[Q('İxfanın neçə hərfi var?',['6','15','1'],1),Q('İxfada dilin ucu damağa dəyirmi?',['Bəli','Xeyr'],1),Q('أَنْتُمْ sözündə hansı qayda var?',['İzhar','İxfa','İdğam'],1)]},
+
+{t:'Təkrar 2: nun sakinin 4 qaydası',read:111,task:'Məsəd surəsini oxu — rənglərə bax və hər rəngli nunun qaydasını ucadan de.',
+ slides:[
+ {h:'Bir baxışda',p:'<table><tr><th>Qayda</th><th>Hərflər</th><th>Necə</th></tr><tr><td class="c-z">İzhar</td><td>'+A('ء ه ع ح غ خ')+'</td><td>aydın</td></tr><tr><td class="c-g">İdğam ğunnəli</td><td>'+A('ي ن م و')+'</td><td>qat + ğunnə</td></tr><tr><td class="c-s">İdğam ğunnəsiz</td><td>'+A('ل ر')+'</td><td>tam qat</td></tr><tr><td class="c-k">İqlab</td><td>'+A('ب')+'</td><td>mim + ğunnə</td></tr><tr><td class="c-i">İxfa</td><td>qalan 15</td><td>gizli + ğunnə</td></tr></table>',an:{a:'pop',l:'نْ + ؟'}},
+ {h:'Addım-addım',p:'Hər sakin nun və tənvində dayan: 1) sonrakı hərf hansıdır? 2) hansı qrupdadır? 3) ğunnə var, ya yox?',an:{a:'morph',from:'عَ[z:نْ]هُ',to:'حَبْ[g:لٌ] مِ[g:نْ] مَسَدٍ',l1:'izhar',l2:'idğam + idğam'}}],
+ ex:[{a:'عَ[z:نْ]هُ',tr:'ʿanhu',r:'İzhar',ref:[111,2]},{a:'حَبْ[g:لٌ] مِنْ',tr:'hablum-min',r:'İdğam (ğunnə ilə)',ref:[111,5]},{a:'مِ[i:نْ] سِجِّيلٍ',tr:'mi(n) sicciil',r:'İxfa',ref:[105,4]},{a:'مِ[z:نْ] أَلْفِ',tr:'min əlfi',r:'İzhar',ref:[97,3]}],
+ quiz:[Q('مِنْ جُوعٍ — hansı qayda?',['İxfa','İzhar','İqlab'],0),Q('جُوعٍ وَآمَنَهُمْ — hansı qayda?',['İzhar','İdğam ğunnə ilə','İdğam ğunnəsiz'],1),Q('Hansı qaydada ğunnə YOXDUR?',['İxfa','İqlab','İzhar'],2)]},
+
+{t:'Mim sakinin 3 qaydası',read:105,task:'Fil surəsi: «tərmiihim-bihicəəratin» — dodaqları yüngül bağla, ğunnə et.',
+ slides:[
+ {h:'Dodaq ixfası (şəfəvi)',p:'Sakin mimdən sonra <b>ب</b> gəlsə: dodaqlar yüngülcə bağlanır, 2 hərəkə ğunnə.',an:{a:'beats',w:'تَرْمِيهِ[i:مْ] بِحِجَارَةٍ',n:2,nasal:1,cap:'tərmiihim-bi…'}},
+ {h:'İki mimin idğamı',p:'Sakin mimdən sonra <b>م</b> gəlsə — bir şəddəli mim, 2 hərəkə ğunnə.',an:{a:'morph',from:'أَطْعَمَهُ[g:مْ] مِنْ',to:'أَطْعَمَهُ[g:مِّ]نْ',l1:'yazılır',l2:'oxunur: …hum-min'}},
+ {h:'Dodaq izharı',p:'Qalan bütün hərflərdən əvvəl mim aydın, ğunnəsiz oxunur. <b>و</b> və <b>ف</b>-dan əvvəl xüsusilə diqqət et — mim gizlənməsin: '+A('عَلَيْهِمْ وَلَا')+'.',an:{a:'morph',from:'لَكُ[z:مْ] دِينُكُمْ',to:'عَلَيْهِ[z:مْ] وَلَا',l1:'ləkum diinukum',l2:'ʿaleyhim vələ'}}],
+ ex:[{a:'تَرْمِيهِ[i:مْ] بِحِجَارَةٍ',tr:'tərmiihim-bihicəəratin',r:'Dodaq ixfası (mim + ب)',ref:[105,4]},{a:'أَطْعَمَهُ[g:مْ] مِنْ',tr:'ətʿaməhum-min',r:'Mim idğamı (mim + م)',ref:[106,4]},{a:'لَكُ[z:مْ] دِينُكُمْ',tr:'ləkum diinukum',r:'Dodaq izharı',ref:[109,6]},{a:'رَبِّهِ[g:مْ] مِنْ',tr:'rabbihim-min',r:'Mim idğamı (mim + م)',ref:[97,4]}],
+ quiz:[Q('Sakin mim + ب = ?',['Dodaq ixfası','Dodaq izharı','İqlab'],0),Q('Sakin mim + م = ?',['İzhar','İdğam, ğunnə ilə','İxfa'],1),Q('عَلَيْهِمْ وَلَا — mim necə oxunur?',['Aydın','Ğunnə ilə gizli','Oxunmur'],0)]},
+
+{t:'Şəddəli nun və mim — ğunnə',read:114,task:'Nas surəsi: hər «ən-nəəs»də nun üstündə 2 hərəkə ğunnə et.',
+ slides:[
+ {h:'Ən sadə və ən çox rast gələn qayda',p:'<b>نّ</b> və <b>مّ</b> harada olursa olsun — həmişə 2 hərəkə ğunnə ilə oxunur.',an:{a:'pop',l:'نّ مّ'}},
+ {h:'Nun',p:'Burnunu tutsan səs kəsilməlidir — deməli ğunnə düzgündür.',an:{a:'beats',w:'إِ[g:نَّ]',n:2,nasal:1,cap:'in-nə'}},
+ {h:'Mim',p:'Dodaqlar bağlı, səs burundan.',an:{a:'beats',w:'ثُ[g:مَّ]',n:2,nasal:1,cap:'sum-mə'}}],
+ ex:[{a:'ال[g:نَّ]اسِ',tr:'ən-nəəsi',r:'Ğunnə (şəddəli nun/mim)',ref:[114,1]},{a:'إِ[g:نَّ]ا',tr:'innəə',r:'Ğunnə (şəddəli nun/mim)',ref:[108,1]},{a:'حَ[g:مَّ]الَةَ',tr:'hamməələtə',r:'Ğunnə (şəddəli nun/mim)',ref:[111,4]},{a:'الْجِ[g:نَّ]ةِ',tr:'əl-cinnəti',r:'Ğunnə (şəddəli nun/mim)',ref:[114,6]}],
+ quiz:[Q('Şəddəli nun neçə hərəkə ğunnə ilə oxunur?',['Ğunnəsiz','2','6'],1),Q('Ğunnə səsi haradan çıxır?',['Burun boşluğundan','Boğazdan','Dodaqlardan'],0),Q('Hansında ğunnə vacibdir?',['قُلْ','ثُمَّ','لَكَ'],1)]},
+
+{t:'Lam-tərif: şəmsi və qəməri',read:103,task:'Əsr surəsi: «vəl-ʿasr» (lam oxunur), «əs-saalihaat», «bis-sabr» (lam oxunmur).',
+ slides:[
+ {h:'«Əl» artiklindəki lam',p:'Sözün əvvəlindəki '+A('ال')+' iki cür oxunur — növbəti hərfdən asılıdır.',an:{a:'pop',l:'الْـ الـّ'}},
+ {h:'Qəməri (ay) hərfləri — lam oxunur',p:'14 hərf: <b>ابغ حجك وخف عقيمه</b>. Lamın üstündə sükun olur.',an:{a:'morph',from:'ا[z:لْ]قَمَرُ',to:'ا[z:لْ]حَمْدُ',l1:'əl-qamər',l2:'əl-hamd'}},
+ {h:'Şəmsi (günəş) hərfləri — lam oxunmur',p:'14 hərf: ت ث د ذ ر ز س ش ص ض ط ظ ل ن. Lam yazılır, amma oxunmur; növbəti hərf şəddəli olur.',an:{a:'morph',from:'ا[s:ل][g:شَّ]مْسُ',to:'أَ[g:شَّ]مْسُ',l1:'yazılır',l2:'oxunur: əş-şəms'}},
+ {h:'Mushafda asan tanı',p:'Lamın üstündə sükun varsa — oxu. Lam boşdur və sonrakı hərf şəddəlidirsə — lamı atla.',an:{a:'pop',l:'ت ث د ذ ر ز س ش ص ض ط ظ ل ن'}}],
+ ex:[{a:'ا[z:لْ]حَمْدُ',tr:'əl-hamdu',r:'Qəməri lam (oxunur)',ref:[1,2]},{a:'ا[s:ل][g:صَّ]مَدُ',tr:'əs-saməd',r:'Şəmsi lam (oxunmur)',ref:[112,2]},{a:'ا[s:ل][g:دِّ]ينِ',tr:'əd-diin',r:'Şəmsi lam (oxunmur)',ref:[1,4]},{a:'ا[z:لْ]فَلَقِ',tr:'əl-fələq',r:'Qəməri lam (oxunur)',ref:[113,1]}],
+ quiz:[Q('الشَّمْسُ necə oxunur?',['əl-şəmsu','əş-şəmsu','ə-şəmsu'],1),Q('Qəməri hərfdən əvvəl lam…',['oxunur','oxunmur'],0),Q('Hansı şəmsi hərfdir?',['ق','ن','م'],1)]},
+
+{t:'«Allah» sözündəki lam',read:110,task:'Nəsr surəsi: «nasrullaah» — qalın lam, «diinilləəh» — incə lam.',
+ slides:[
+ {h:'Bir söz — iki səs',p:'Allah ləfzindəki lam ya <b>qalın</b>, ya <b>incə</b> oxunur. Bunu ondan <b>əvvəlki sait</b> müəyyən edir.',an:{a:'weight',heavy:'اللَّه',light:'لِلَّه',lh:'qalın',ll:'incə'}},
+ {h:'Fəthə və ya dammədən sonra — qalın',p:'Ağız dolu, dil arxası qalxır: '+A('قُلْ هُوَ [t:اللَّهُ]')+'، '+A('نَصْرُ [t:اللَّهِ]')+'.',an:{a:'morph',from:'هُوَ [t:اللَّهُ]',to:'نَصْرُ [t:اللَّهِ]',l1:'huvallaahu',l2:'nasrullaahi'}},
+ {h:'Kəsrədən sonra — incə',p:'Adi incə lam: '+A('بِسْمِ [z:اللَّهِ]')+'، '+A('لِ[z:لَّهِ]')+'. «Allahummə» sözündə də eyni qaydadır.',an:{a:'morph',from:'بِسْمِ [z:اللَّهِ]',to:'دِينِ [z:اللَّهِ]',l1:'bismilləəhi',l2:'diinilləəhi'}}],
+ ex:[{a:'هُوَ [t:اللَّهُ]',tr:'huvallaahu',r:'Allah ləfzi — qalın lam',ref:[112,1]},{a:'بِسْمِ [z:اللَّهِ]',tr:'bismilləəhi',r:'Allah ləfzi — incə lam',ref:[1,1]},{a:'نَصْرُ [t:اللَّهِ]',tr:'nasrullaahi',r:'Allah ləfzi — qalın lam',ref:[110,1]},{a:'لِ[z:لَّهِ]',tr:'lilləəhi',r:'Allah ləfzi — incə lam',ref:[1,2]}],
+ quiz:[Q('Allah ləfzindəki lam nə vaxt incə oxunur?',['Əvvəli kəsrə olanda','Əvvəli fəthə olanda','Əvvəli dammə olanda'],0),Q('نَصْرُ اللَّهِ — lam?',['Qalın','İncə'],0),Q('بِسْمِ اللَّهِ — lam?',['Qalın','İncə'],1)]},
+
+{t:'Ra hərfi: qalın və incə',read:108,task:'Kövsər: «li-rabbikə» qalın ra, «vənhar» qalın ra. Qureyşdən «rihlətə» — incə ra.',
+ slides:[
+ {h:'Ra da iki cürdür',p:'Sait ra-nın səsini müəyyən edir.',an:{a:'weight',heavy:'رَ',light:'رِ',lh:'qalın',ll:'incə'}},
+ {h:'Qalın ra',p:'• fəthəli və ya damməli: '+A('[t:رَ]بِّ')+'، '+A('ال[t:رُّ]وحُ')+'<br>• sakin, əvvəli fəthə/dammə: '+A('وَانْحَ[t:رْ]')+'<br>• dayananda əvvəlki sakindən əvvəl fəthə/dammə: '+A('الْقَدْ[t:رِ]')+'، '+A('وَالْعَصْ[t:رِ]'),an:{a:'morph',from:'[t:رَ]بِّ',to:'وَانْحَ[t:رْ]',l1:'rabbi',l2:'vənhar'}},
+ {h:'İncə ra',p:'• kəsrəli: '+A('[z:رِ]حْلَةَ')+'<br>• sakin, əvvəli əsli kəsrə: '+A('فِ[z:رْ]عَوْنَ')+'، '+A('وَاسْتَغْفِ[z:رْ]هُ')+'<br>• dayananda əvvəli sakin ya: '+A('خَيْ[z:رٌ]')+'، '+A('قَدِي[z:رٌ]'),an:{a:'morph',from:'[z:رِ]حْلَةَ',to:'فِ[z:رْ]عَوْنَ',l1:'rihlətə',l2:'firʿavnə'}},
+ {h:'İstisna',p:'Sakin ra-dan sonra eyni sözdə qalın (isti\'la) hərfi gəlsə, kəsrədən sonra da qalın oxunur: '+A('قِ[t:رْ]طَاسٍ')+'، '+A('مِ[t:رْ]صَادًا')+'.',an:{a:'weight',heavy:'قِرْطَاس',light:'فِرْعَوْن',lh:'qalın',ll:'incə'}}],
+ ex:[{a:'بِ[t:رَ]بِّ',tr:'birabbi',r:'Qalın ra',ref:[113,1]},{a:'[z:رِ]حْلَةَ',tr:'rihlətə',r:'İncə ra',ref:[106,2]},{a:'وَاسْتَغْفِ[z:رْ]هُ',tr:'vəstəğfirhu',r:'İncə ra',ref:[110,3]},{a:'الْكَوْثَ[t:رَ]',tr:'əl-kəvsər',r:'Qalın ra',ref:[108,1]}],
+ quiz:[Q('Kəsrəli ra necə oxunur?',['Qalın','İncə'],1),Q('وَانْحَرْ — sakin ra, əvvəli fəthə:',['Qalın','İncə'],0),Q('فِرْعَوْنَ — sakin ra, əvvəli kəsrə:',['Qalın','İncə'],1)]},
+
+{t:'Qalın hərflər (isti\'la)',read:1,task:'Fatihə: «əs-siraata», «əl-məğduubi», «əd-daalliin» — qalın hərfləri ağız dolu oxu.',
+ slides:[
+ {h:'Yeddi həmişə qalın hərf',p:'<b>خُصَّ ضَغْطٍ قِظْ</b> — bu hərflərdə dilin arxası damağa qalxır, səs «dolu» çıxır. Yanındakı fəthə «a»-ya yaxın səslənir.',an:{a:'pop',l:'خ ص ض غ ط ق ظ'}},
+ {h:'Cütləri qarışdırma',p:'Hər qalın hərfin incə «əkizi» var. Fərq mənanı dəyişir.',an:{a:'weight',heavy:'صَ',light:'سَ',lh:'sa (qalın)',ll:'sə (incə)'}},
+ {h:'Daha cütlər',p:A('[t:ط] — ت')+' · '+A('[t:ض] — د')+' · '+A('[t:ظ] — ذ')+' · '+A('[t:ق] — ك')+'. Qalan hərflər incədir; əlif isə özündən əvvəlki hərfə tabedir: '+A('[t:قَا]لَ')+' qalın, '+A('كَانَ')+' incə.',an:{a:'weight',heavy:'قَ',light:'كَ',lh:'qa',ll:'kə'}}],
+ ex:[{a:'ال[t:صِّ]رَا[t:طَ]',tr:'əs-siraata',r:'Qalın hərf (isti\'la)',ref:[1,6]},{a:'الْمَ[t:غْضُ]وبِ',tr:'əl-məğduubi',r:'Qalın hərf (isti\'la)',ref:[1,7]},{a:'[t:خَ]لَ[t:قَ]',tr:'xaləqa',r:'Qalın hərf (isti\'la)',ref:[113,2]},{a:'[t:غَ]اسِ[t:قٍ]',tr:'ğaasiqin',r:'Qalın hərf (isti\'la)',ref:[113,3]}],
+ quiz:[Q('Neçə həmişə qalın hərf var?',['5','7','15'],1),Q('ص hərfinin incə əkizi?',['س','ش','ز'],0),Q('Əlif qalındır, yoxsa incə?',['Həmişə qalın','Həmişə incə','Əvvəlki hərfə tabedir'],2)]},
+
+{t:'Təkrar 3: 7–19-cu günlər',read:113,task:'Fələq surəsini qari ilə ayə-ayə təkrarla. Hər rəngin qaydasını de.',
+ slides:[
+ {h:'Nə öyrəndik',p:'<table><tr><td>Qəlqələ</td><td>'+A('قطب جد')+' sakin</td></tr><tr><td>Nun sakin</td><td>izhar · idğam · iqlab · ixfa</td></tr><tr><td>Mim sakin</td><td>ixfa (ب) · idğam (م) · izhar</td></tr><tr><td>Ğunnə</td><td>'+A('نّ مّ')+' — 2 hərəkə</td></tr><tr><td>Lam-tərif</td><td>şəmsi / qəməri</td></tr><tr><td>Qalın–incə</td><td>Allah lamı, ra, 7 hərf</td></tr></table>',an:{a:'pop',l:'✓ ✓ ✓'}},
+ {h:'Bir ayədə çox qayda',p:'Bax: ixfa, qalın ra, şəddəli nun (ğunnə), qəlqələ — hamısı bir ayədə.',an:{a:'morph',from:'وَمِ[i:نْ] شَ[t:رِّ]',to:'ال[g:نَّ]فَّاثَاتِ فِي الْعُقَ[q:دِ]',l1:'ixfa + qalın ra',l2:'ğunnə + qəlqələ'}}],
+ ex:[{a:'وَقَ[q:بَ]',tr:'vəqab (dayananda)',r:'Qəlqələ',ref:[113,3]},{a:'غَاسِ[z:قٍ] إِذَا',tr:'ğaasiqin izəə',r:'İzhar',ref:[113,3]},{a:'ال[g:نَّ]فَّاثَاتِ',tr:'ən-nəffəəsəəti',r:'Ğunnə (şəddəli nun/mim)',ref:[113,4]},{a:'حَاسِ[z:دٍ] إِذَا',tr:'haasidin izəə',r:'İzhar',ref:[113,5]}],
+ quiz:[Q('مِنْ شَرِّ — nun?',['İxfa','İzhar','İdğam'],0),Q('الْعُقَدِ — dayananda sonda nə var?',['Ğunnə','Qəlqələ','Mədd'],1),Q('النَّاسِ — lam oxunurmu?',['Bəli','Xeyr, şəmsi hərfdir'],1)]},
+
+{t:'Mədd muttasil — bitişik',read:110,task:'Nəsr surəsi: «cəəəə\'ə» — 4 hərəkə say.',
+ slides:[
+ {h:'Mədd + həmzə eyni sözdə',p:'Uzatma hərfindən dərhal sonra <b>eyni sözdə</b> həmzə gəlsə — mədd <b>4–5 hərəkə</b> uzadılır. Bu vacibdir, qısaltmaq olmaz.',an:{a:'beats',w:'جَ[m:آ]ءَ',n:4,cap:'cəəəə-ə'}},
+ {h:'İşarəsi',p:'Mushafda uzatma hərfinin üstündə dalğalı xətt (~) olur.',an:{a:'beats',w:'السَّمَ[m:آ]ءِ',n:4,cap:'əs-səməəəə-i'}},
+ {h:'Vav və ya ilə',p:A('سُ[m:وٓ]ءَ')+' suuuu-ə, '+A('جِ[m:يٓ]ءَ')+' ciiii-ə — eyni 4 hərəkə.',an:{a:'beats',w:'الْمَلَ[m:آ]ئِكَةُ',n:4,cap:'əl-mələəəə-ikətu'}}],
+ ex:[{a:'جَ[m:آ]ءَ',tr:'cəəəə\'ə',r:'Mədd muttasil (4–5)',ref:[110,1]},{a:'الشِّتَ[m:آ]ءِ',tr:'əş-şitəəəə\'i',r:'Mədd muttasil (4–5)',ref:[106,2]},{a:'الْمَلَ[m:آ]ئِكَةُ',tr:'əl-mələəəə\'ikətu',r:'Mədd muttasil (4–5)',ref:[97,4]}],
+ quiz:[Q('Mədd muttasil neçə hərəkədir?',['2','4–5','Yalnız 6'],1),Q('Muttasilin şərti?',['Həmzə eyni sözdə','Həmzə növbəti sözdə','Sonra şəddə'],0),Q('جَاءَ sözünü 2 hərəkə oxumaq olarmı?',['Bəli','Xeyr'],1)]},
+
+{t:'Mədd munfasil — ayrı',read:109,task:'Kafirun: «yəəəə əyyuhə», «ləəəə əʿbudu», «məəəə əʿbud» — hamısını eyni uzunluqda.',
+ slides:[
+ {h:'Mədd bir sözdə, həmzə o birində',p:'Söz uzatma hərfi ilə bitir, növbəti söz həmzə ilə başlayır. Hafs rəvayətində (geniş yayılmış yolla) <b>4–5 hərəkə</b>.',an:{a:'beats',w:'يَ[m:ا] أَيُّهَا',n:4,cap:'yəəəə əyyuhəə'}},
+ {h:'Muttasildən fərqi',p:'Muttasil — bir sözdə (vacib). Munfasil — iki sözdə (caiz; bəzi yollarda 2 hərəkə də oxunur). Tövsiyə: ikisini də 4 hərəkə oxu — asan və ardıcıl olur.',an:{a:'morph',from:'جَ[m:آ]ءَ',to:'مَ[m:ا] أَغْنَىٰ',l1:'muttasil: bir söz',l2:'munfasil: iki söz'}},
+ {h:'Sabitlik qaydası',p:'Bir oxunuşda seçdiyin uzunluğu sona qədər saxla.',an:{a:'beats',w:'إِنَّ[m:ا] أَعْطَيْنَاكَ',n:4,cap:'innəəəə əʿtaynəəkə'}}],
+ ex:[{a:'يَ[m:ا] أَيُّهَا',tr:'yəəəə əyyuhə',r:'Mədd munfasil (4–5)',ref:[109,1]},{a:'مَ[m:ا] أَغْنَىٰ',tr:'məəəə əğnəə',r:'Mədd munfasil (4–5)',ref:[111,2]},{a:'إِنَّ[m:ا] أَعْطَيْنَاكَ',tr:'innəəəə əʿtaynəəkə',r:'Mədd munfasil (4–5)',ref:[108,1]},{a:'لَ[m:ا] أَعْبُدُ',tr:'ləəəə əʿbudu',r:'Mədd munfasil (4–5)',ref:[109,2]}],
+ quiz:[Q('Munfasildə həmzə haradadır?',['Eyni sözdə','Növbəti sözün əvvəlində','Yoxdur'],1),Q('يَا أَيُّهَا — hansı mədd?',['Təbii','Munfasil','Muttasil'],1),Q('Bir oxunuşda mədd uzunluğunu…',['hər dəfə dəyişmək olar','sabit saxlamaq lazımdır'],1)]},
+
+{t:'Dayananda mədd: arid və lin',read:106,task:'Qureyş: hər ayənin sonunda dayan — «qureeyş», «vəs-saayf», «əl-beeyt», «xaavf». Eyni uzunluğu seç.',
+ slides:[
+ {h:'Arid lis-sükun',p:'Uzatma hərfindən sonra son hərf var və sən <b>dayanırsan</b> — son hərf sükunlu olur, mədd isə <b>2, 4 və ya 6</b> hərəkə oxuna bilər.',an:{a:'beats',w:'الْعَالَمِ[m:ي]نْ',n:4,cap:'əl-ʿaaləmiiiin — dayananda'}},
+ {h:'Keçsən — sadəcə 2',p:'Dayanmayıb davam etsən, adi təbii mədd qalır.',an:{a:'morph',from:'نَسْتَعِ[m:ي]نُ',to:'نَسْتَعِ[m:ي]نْ',l1:'keçəndə: 2 hərəkə',l2:'dayananda: 2 / 4 / 6'}},
+ {h:'Mədd lin',p:'Lin hərfindən sonra dayananda da eyni seçim var: 2, 4 və ya 6.',an:{a:'beats',w:'خَ[m:وْ]فْ',n:4,cap:'xaavf — dayananda'}},
+ {h:'Tövsiyə',p:'Yeni başlayan üçün: ayə sonlarında həmişə 4 hərəkə seç və bütün oxunuşda dəyişmə.',an:{a:'beats',w:'النَّ[m:ا]سْ',n:4,cap:'ən-nəəəəs'}}],
+ ex:[{a:'الْعَالَمِ[m:ي]نَ',tr:'əl-ʿaaləmiiiin',r:'Mədd arid (2/4/6)',ref:[1,2]},{a:'نَسْتَعِ[m:ي]نُ',tr:'nəstəʿiiiin',r:'Mədd arid (2/4/6)',ref:[1,5]},{a:'خَ[m:وْ]فٍ',tr:'xaavf',r:'Mədd lin (dayananda)',ref:[106,4]},{a:'الْبَ[m:يْ]تِ',tr:'əl-beeyt',r:'Mədd lin (dayananda)',ref:[106,3]}],
+ quiz:[Q('Mədd arid nə vaxt yaranır?',['Dayananda','Keçəndə','Həmzədən əvvəl'],0),Q('Mədd arid neçə hərəkə ola bilər?',['Yalnız 2','2, 4 və ya 6','Yalnız 6'],1),Q('خَوْفٍ sözündə dayananda hansı mədd olur?',['Mədd lin','Muttasil','Lazım'],0)]},
+
+{t:'Mədd lazım — 6 hərəkə',read:1,task:'Fatihənin son sözü: «vələd-daaaaaalliin» — düz 6 hərəkə, sonra şəddəli lam.',
+ slides:[
+ {h:'Ən uzun mədd',p:'Uzatma hərfindən sonra <b>əsli sükun</b> və ya <b>şəddə</b> gəlsə — mədd həmişə <b>6 hərəkə</b>, nə az, nə çox.',an:{a:'beats',w:'الضَّ[m:آ]لِّينَ',n:6,cap:'əd-daaaaaal-liin'}},
+ {h:'Başqa nümunələr',p:A('الْحَ[m:آ]قَّةُ')+' · '+A('الصَّ[m:آ]خَّةُ')+' · '+A('الطَّ[m:آ]مَّةُ'),an:{a:'beats',w:'الْحَ[m:آ]قَّةُ',n:6,cap:'əl-haaaaaaq-qatu'}},
+ {h:'Surə başındakı hərflər',p:'Bəzi surələr ayrı hərflərlə başlayır. <b>نقص عسلكم</b> hərfləri adı ilə 6 hərəkə oxunur (laaaaaam, miiiiiim); <b>حي طهر</b> — 2 hərəkə; əlif uzadılmır.',an:{a:'morph',from:'ال[m:ٓ]م[m:ٓ]',to:'أَلِفْ لَ[m:آ]مْ مِ[m:يٓ]مْ',l1:'yazılır',l2:'oxunur: əlif laaaaaam miiiiiim'}}],
+ ex:[{a:'وَلَا الضَّ[m:آ]لِّينَ',tr:'vələd-daaaaaalliin',r:'Mədd lazım (6)',ref:[1,7]},{a:'الْحَ[m:آ]قَّةُ',tr:'əl-haaaaaaqqatu',r:'Mədd lazım (6)',ref:[69,1]},{a:'ال[m:ٓ]م[m:ٓ]',tr:'əlif laaaaaam miiiiiim',r:'Mədd lazım (6)',ref:[2,1]},{a:'ق[m:ٓ]',tr:'qaaaaaaf',r:'Mədd lazım (6)',ref:[50,1]}],
+ quiz:[Q('Mədd lazım neçə hərəkədir?',['2 və ya 4','4–5','Həmişə 6'],2),Q('الضَّآلِّينَ — mədd səbəbi nədir?',['Sonra şəddə gəlir','Sonra həmzə gəlir','Dayanma'],0),Q('الٓمٓ — «lam» neçə hərəkə?',['2','4','6'],2)]},
+
+{t:'Bədəl, ivəz və ha zəmiri',read:110,task:'Nəsr surəsi: sonda «əfvəəcəə», «təvvəəbəə» (ivəz), ortada «innəhuu kəənə» (silə).',
+ slides:[
+ {h:'Mədd bədəl',p:'Həmzə <b>əvvəl</b>, uzatma hərfi sonra gəlir — 2 hərəkə: '+A('[m:آ]مَنُوا')+'، '+A('[m:إِي]مَانًا')+'، '+A('[m:أُو]تُوا')+'.',an:{a:'beats',w:'[m:آ]مَنُوا',n:2,cap:'əə-mənuu'}},
+ {h:'Mədd ivəz',p:'Fəthə tənvini ilə bitən sözdə dayananda tənvin düşür, əvəzinə 2 hərəkə əlif oxunur.',an:{a:'morph',from:'تَوَّابًا',to:'تَوَّابَ[m:ا]',l1:'keçəndə: təvvəəbən',l2:'dayananda: təvvəəbəə'}},
+ {h:'Ha zəmiri (silə)',p:'«Onun» mənalı '+A('ـهُ / ـهِ')+' iki hərəkəli hərf arasında qalsa, saiti 2 hərəkə uzanır: '+A('إِنَّ[m:هُ] كَانَ')+'. Sonra həmzə gəlsə — 4–5: '+A('مَالَ[m:هُ] أَخْلَدَهُ')+'. Əvvəli sakindirsə uzanmır: '+A('عَنْهُ')+'.',an:{a:'beats',w:'إِنَّ[m:هُ] كَانَ',n:2,cap:'innəhuu kəənə'}}],
+ ex:[{a:'[m:آ]مَنُوا',tr:'əəmənuu',r:'Mədd bədəl (2)',ref:[103,3]},{a:'أَفْوَاجً[m:ا]',tr:'əfvəəcəə (dayananda)',r:'Mədd ivəz (2)',ref:[110,2]},{a:'إِنَّ[m:هُ] كَانَ',tr:'innəhuu kəənə',r:'Silə (ha zəmiri)',ref:[110,3]},{a:'مَالُ[m:هُ] وَمَا',tr:'məəluhuu vəməə',r:'Silə (ha zəmiri)',ref:[111,2]}],
+ quiz:[Q('Mədd bədəldə həmzə haradadır?',['Mədd hərfindən əvvəl','Mədd hərfindən sonra','Yoxdur'],0),Q('تَوَّابًا sözündə dayananda necə oxunur?',['təvvəəbən','təvvəəbəə','təvvəəb'],1),Q('عَنْهُ — ha uzanırmı?',['Bəli','Xeyr, əvvəli sakindir'],1)]},
+
+{t:'Vəqf — düzgün dayanmaq',read:112,task:'İxlas: hər ayədə dayan — «əhad», «əs-saməd», «yuuləd», «əhad» (sonda qəlqələ ilə).',
+ slides:[
+ {h:'Ərəb sait üstündə dayanmaz',p:'Dayananda son hərfin saiti atılır, sükun olur.',an:{a:'morph',from:'الْعَالَمِينَ',to:'الْعَالَمِي[z:نْ]',l1:'keçəndə',l2:'dayananda'}},
+ {h:'Tənvin',p:'Dammə və kəsrə tənvini → sükun. Fəthə tənvini → əlif (ivəz).',an:{a:'morph',from:'أَحَدٌ',to:'أَحَ[q:دْ]',l1:'əhadun',l2:'əhad'}},
+ {h:'Ta-mərbutə (ة)',p:'Dayananda həmişə sakin <b>«h»</b> kimi oxunur — tənvin fəthə olsa belə.',an:{a:'morph',from:'الْقَارِعَةُ',to:'الْقَارِعَ[z:هْ]',l1:'əl-qaariʿatu',l2:'əl-qaariʿah'}},
+ {h:'Nəfəs və ədəb',p:'Söz ortasında dayanma. Nəfəs çatmasa — sözü bitir, dayan, nəfəs al, bir-iki söz geri qayıdıb mənalı yerdən davam et. Nəfəs almadan «dayanmaq» olmaz.',an:{a:'morph',from:'تَوَّابًا',to:'تَوَّابَ[m:ا]',l1:'keçəndə',l2:'dayananda'}}],
+ ex:[{a:'الصَّمَ[q:دُ]',tr:'əs-saməd',r:'Vəqf (sükunla dayanma)',ref:[112,2]},{a:'الْقَارِعَ[z:ةُ]',tr:'əl-qaariʿah',r:'Vəqf: ة → h',ref:[101,1]},{a:'أَحَ[q:دٌ]',tr:'əhad',r:'Vəqf (sükunla dayanma)',ref:[112,4]}],
+ quiz:[Q('Dayananda son hərfin saiti…',['uzadılır','atılır, sükun olur','dəyişmir'],1),Q('ة dayananda necə oxunur?',['t','h','oxunmur'],1),Q('Fəthə tənvinində dayananda?',['Sükun','2 hərəkə əlif','Tənvin qalır'],1)]},
+
+{t:'Vəqf işarələri və səktə',read:103,task:'Mushafını aç, bir səhifədə bütün dayanma işarələrini tap və adlarını de.',
+ slides:[
+ {h:'Mushafdakı kiçik hərflər',p:'<table><tr><td>'+A('م')+'</td><td><b>Lazım</b> — mütləq dayan</td></tr><tr><td>'+A('لا')+'</td><td>Dayanma (dayansan, geri qayıt)</td></tr><tr><td>'+A('ج')+'</td><td><b>Caiz</b> — dayanmaq da, keçmək də olar</td></tr><tr><td>'+A('صلى')+'</td><td>Keçmək daha yaxşıdır</td></tr><tr><td>'+A('قلى')+'</td><td>Dayanmaq daha yaxşıdır</td></tr><tr><td>∴ ∴</td><td>İkisindən yalnız birində dayan</td></tr></table>',an:{a:'pop',l:'م لا ج'}},
+ {h:'Səktə (س)',p:'Nəfəs <b>almadan</b> çox qısa fasilə. Hafs rəvayətində 4 yerdə: Kəhf 1–2, Yasin 52, Qiyamə 27 ('+A('مَنْ ۜ رَاقٍ')+'), Mutaffifin 14 ('+A('بَلْ ۜ رَانَ')+'). Səktə olduğu üçün orada idğam edilmir.',an:{a:'morph',from:'بَلْ رَانَ',to:'بَلْ ⏸ رَانَ',l1:'səktəsiz olsaydı: bərraanə',l2:'səktə ilə: bəl | raanə'}},
+ {h:'Ayə sonu',p:'Ayə sonunda dayanmaq sünnədir. İşarə olmayan yerdə nəfəs bitsə — mənanı pozmayan yerdə dayan.',an:{a:'pop',l:'۝'}}],
+ ex:[{a:'بَلْ ۜ رَانَ',tr:'bəl | raanə',r:'Səktə',ref:[83,14]},{a:'مَنْ ۜ رَاقٍ',tr:'mən | raaq',r:'Səktə',ref:[75,27]}],
+ quiz:[Q('«م» işarəsi nə deməkdir?',['Mütləq dayan','Dayanma','İstəyə bağlı'],0),Q('«لا» işarəsi?',['Mütləq dayan','Dayanma','Səktə'],1),Q('Səktədə nəfəs alınırmı?',['Bəli','Xeyr'],1)]},
+
+{t:'Həmzətul-vəsl və iki sakin',read:114,task:'Nas surəsi: «minəl-cinnəti» — «min» nununa fəthə verilir, çünki sonra vəsl əlifi gəlir.',
+ slides:[
+ {h:'Keçid həmzəsi',p:'Söz başındakı işarəsiz əlif <b>yalnız oradan başlayanda</b> oxunur. Əvvəlki sözlə birləşdirəndə düşür.',an:{a:'morph',from:'رَبِّ + الْعَالَمِينَ',to:'رَبِّ [s:ا]لْعَالَمِينَ',l1:'ayrı: əl-ʿaaləmiin',l2:'birgə: rabbil-ʿaaləmiin'}},
+ {h:'Başlayanda hansı saitlə?',p:'• '+A('ال')+' artikli — <b>ə</b>: əl-hamdu<br>• feil, 3-cü hərfi damməli — <b>u</b>: '+A('اُدْخُلُوا')+'<br>• feil, 3-cü hərfi fəthə/kəsrə — <b>i</b>: '+A('اِهْدِنَا')+'<br>• '+A('اسْم، ابْن، امْرَأَة، اثْنَان')+' — <b>i</b>',an:{a:'morph',from:'اهْدِنَا',to:'[z:اِ]هْدِنَا',l1:'yazılır',l2:'başlayanda: ihdinə'}},
+ {h:'İki sakin qarşılaşanda',p:'Sakin hərf/tənvindən sonra vəsl əlifi gəlsə, tələffüz üçün qısa sait əlavə olunur (adətən kəsrə; «min» sözündə fəthə).',an:{a:'morph',from:'أَحَدٌ ۝ اللَّهُ',to:'أَحَدُ[k:نِ] اللَّهُ',l1:'dayanaraq',l2:'birləşdirərək: əhadunilləəh'}}],
+ ex:[{a:'[z:ا]هْدِنَا',tr:'ihdinə',r:'Həmzətul-vəsl',ref:[1,6]},{a:'مِ[k:نَ] [s:ا]لْجِنَّةِ',tr:'minəl-cinnəti',r:'İki sakinin qarşılaşması',ref:[114,6]},{a:'بِ[s:ا]لْحَقِّ',tr:'bil-haqqi',r:'Həmzətul-vəsl',ref:[103,3]}],
+ quiz:[Q('Həmzətul-vəsl nə vaxt oxunur?',['Həmişə','Yalnız sözdən başlayanda','Heç vaxt'],1),Q('اهْدِنَا — başlayanda?',['əhdinə','ihdinə','uhdinə'],1),Q('مِنَ الْجِنَّةِ — «min» niyə «minə» oldu?',['İki sakin qarşılaşdığı üçün','Tənvin olduğu üçün','Səhvdir'],0)]},
+
+{t:'Məxrəclər — oxşar hərfləri ayır',read:109,task:'Kafirun: ع və ء fərqinə diqqət — «əʿbudu», «ʿaabiduun», «əntum».',
+ slides:[
+ {h:'Beş çıxış bölgəsi',p:'<table><tr><td><b>Boşluq</b></td><td>uzatma hərfləri '+A('ا و ي')+'</td></tr><tr><td><b>Boğaz</b></td><td>dib: '+A('ء ه')+' · orta: '+A('ع ح')+' · üst: '+A('غ خ')+'</td></tr><tr><td><b>Dil</b></td><td>18 hərf</td></tr><tr><td><b>Dodaqlar</b></td><td>'+A('ف ب م و')+'</td></tr><tr><td><b>Burun</b></td><td>ğunnə</td></tr></table>',an:{a:'pop',l:'ء ه ع ح غ خ'}},
+ {h:'Dişlər arası hərflər',p:A('ث ذ ظ')+' — dilin ucu ön dişlərin arasından görünür. '+A('س ز ص')+' — dil dişlərin arxasında, fit səsi.',an:{a:'weight',heavy:'ث',light:'س',lh:'dil dişlər arasında',ll:'dil arxada, fit'}},
+ {h:'Boğaz cütləri',p:A('ح')+' — təmiz, xırıltısız nəfəs; '+A('ه')+' — sinədən; '+A('خ')+' — xırıltılı. '+A('ع')+' — boğaz ortasından sıxılmış səs, '+A('ء')+' — kəsik.',an:{a:'weight',heavy:'ع',light:'ء',lh:'boğaz ortası',ll:'boğaz dibi'}},
+ {h:'Dad (ض)',p:'Ərəb dilinin xüsusi hərfi: dilin <b>yan tərəfi</b> üst azı dişlərinə sıxılır. «d» və ya «z» deyil.',an:{a:'weight',heavy:'ض',light:'د',lh:'dilin yanı, qalın',ll:'dilin ucu, incə'}}],
+ ex:[{a:'[t:أَعْ]بُدُ',tr:'əʿbudu',r:'ء və ع fərqi',ref:[109,2]},{a:'الْ[t:حَ]مْدُ',tr:'əl-hamdu',r:'ح hərfi (boğaz ortası)',ref:[1,2]},{a:'الْكَوْ[t:ثَ]رَ',tr:'əl-kəvsər',r:'ث hərfi (dişlər arası)',ref:[108,1]},{a:'الْمَغْ[t:ضُ]وبِ',tr:'əl-məğduubi',r:'ض hərfi (dilin yanı)',ref:[1,7]}],
+ quiz:[Q('ث hərfində dil haradadır?',['Dişlərin arasında','Damaqda','Boğazda'],0),Q('ض hərfi dilin harasından çıxır?',['Ucundan','Yan tərəfindən','Arxasından'],1),Q('Ğunnənin çıxış yeri?',['Dodaqlar','Burun','Boğaz'],1)]},
+
+{t:'Yekun: tam təcvidlə oxu',read:1,task:'Fatihəni əvvəldən sona bütün qaydalarla oxu. Sonra istədiyin qısa surəni seç və eyni cür oxu. Mübarək olsun!',
+ slides:[
+ {h:'30 günün xəritəsi',p:'<table><tr><td>1–6</td><td>Uzunluq: sait, sükun, şəddə, tənvin, təbii mədd</td></tr><tr><td>7–15</td><td>Qəlqələ, nun və mim sakin, ğunnə</td></tr><tr><td>16–20</td><td>Lam-tərif, qalın–incə</td></tr><tr><td>21–25</td><td>Mədd növləri: 2 · 4–5 · 6</td></tr><tr><td>26–29</td><td>Vəqf, vəsl, məxrəclər</td></tr></table>',an:{a:'pop',l:'ت ج و ي د'}},
+ {h:'Mədd cədvəli',p:'<table><tr><td>Təbii, bədəl, ivəz, silə</td><td><b>2</b></td></tr><tr><td>Muttasil, munfasil</td><td><b>4–5</b></td></tr><tr><td>Arid, lin (dayananda)</td><td><b>2 / 4 / 6</b></td></tr><tr><td>Lazım</td><td><b>6</b></td></tr></table>',an:{a:'beats',w:'وَلَا الضَّ[m:آ]لِّينَ',n:6,cap:'6 hərəkə'}},
+ {h:'Bundan sonra',p:'Bu kurs ilkin pillədir. Təcvid qulaqla və ağızla öyrənilir: hər gün bir səhifə qari ilə dinləyib təkrarla və imkan olan kimi oxunuşunu bir müəllimə yoxlat — səhvləri yalnız dinləyən düzəldə bilər.',an:{a:'pop',l:'ٱقْرَأْ'}}],
+ ex:[{a:'أَ[z:نْ]عَمْتَ',tr:'ənʿamtə',r:'İzhar',ref:[1,7]},{a:'وَلَا الضَّ[m:آ]لِّينَ',tr:'vələd-daaaaaalliin',r:'Mədd lazım (6)',ref:[1,7]},{a:'ا[s:ل][g:رَّ]حِيمِ',tr:'ər-rahiim',r:'Şəmsi lam (oxunmur)',ref:[1,1]},{a:'نَسْتَعِ[m:ي]نُ',tr:'nəstəʿiiiin',r:'Mədd arid (2/4/6)',ref:[1,5]}],
+ quiz:[Q('عَلَيْهِمْ غَيْرِ — mim sakin?',['Dodaq izharı','Dodaq ixfası','İdğam'],0),Q('Ən uzun mədd hansıdır?',['Təbii','Muttasil','Lazım'],2),Q('مِنْ بَعْدِ — hansı qayda?',['İqlab','İxfa','İzhar'],0)]}
+];
+
+/* ============ Vəziyyət və günlük limit ============ */
+const KEY='tecvid30';
+let S=JSON.parse(localStorage.getItem(KEY)||'{"done":{}}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const doneCount=()=>Object.keys(S.done).length;
+// 'done' | 'open' | 'tomorrow' | 'lock'
+function status(n){
+  if(S.done[n])return 'done';
+  if(n===1)return 'open';
+  const p=S.done[n-1]; if(!p)return 'lock';
+  return p<today()?'open':'tomorrow';
+}
+function streak(){let c=0;const d=new Date();const ds=new Set(Object.values(S.done));
+  const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!ds.has(f(d)))d.setDate(d.getDate()-1);
+  while(ds.has(f(d))){c++;d.setDate(d.getDate()-1)}return c}
+
+/* ============ Səs ============ */
+const aud=document.getElementById('aud');let queue=[],curBtn=null;
+const url=(s,a)=>`https://everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3`;
+function play(list,btn){aud.pause();if(curBtn)curBtn.textContent='▶';if(curBtn===btn&&queue.length+1){curBtn=null;queue=[];return}
+  queue=list.slice();curBtn=btn;if(btn)btn.textContent='■';next()}
+function next(){if(!queue.length){if(curBtn)curBtn.textContent='▶';curBtn=null;return}aud.src=queue.shift();aud.play().catch(()=>audErr())}
+function audErr(){if(curBtn){curBtn.textContent='▶';curBtn=null}queue=[];const m=document.getElementById('audmsg');if(m)m.textContent='Səs yüklənmədi — internet bağlantısını yoxla.'}
+aud.onended=next;aud.onerror=audErr;
+
+/* ============ Görünüşlər ============ */
+const app=document.getElementById('app');let timer=null;
+const LEG=[['g','ğunnə / idğam'],['i','ixfa'],['k','iqlab'],['z','izhar / aydın'],['q','qəlqələ'],['m','mədd'],['s','oxunmur'],['t','qalın']];
+const legend=()=>'<div class="legend">'+LEG.map(l=>`<span><i style="background:var(--${l[0]})"></i>${l[1]}</span>`).join('')+'</div>';
+
+function home(){clearInterval(timer);aud.pause();
+  const n=doneCount(),cur=Math.min(n+1,30),st=n>=30?'done':status(cur),d=DAYS[cur-1];
+  let cta;
+  if(n>=30)cta=`<h2>Təbriklər! 🎉</h2><p>30 günlük proqramı bitirdin. İstədiyin dərsi aşağıdan təkrar aça bilərsən.</p>`;
+  else if(st==='open')cta=`<span class="tag b">Bugünkü dərs · Gün ${cur}</span><h2 style="margin-top:8px">${d.t}</h2><p class="mute">≈ 15–20 dəqiqə · izah → nümunələr → oxu → test</p><button onclick="lesson(${cur})">Dərsə başla</button>`;
+  else cta=`<span class="tag">Günlük limit doldu</span><h2 style="margin-top:8px">Bu günün dərsi tamamdır ✓</h2><p>Növbəti dərs (Gün ${cur}: ${d.t}) sabah açılacaq. Beyin yeni qaydanı yuxuda möhkəmləndirir — bu gün əvvəlki dərsləri təkrarla və ya oxu məşqi et.</p><p class="mute" id="cd"></p><button class="ghost" onclick="lesson(${cur-1})">Bugünkü dərsi təkrarla</button>`;
+  app.innerHTML=`
+  <div class="top"><div><h1>Təcvid</h1><div class="mute">30 gündə Quran oxumağın ilk pilləsi</div></div>
+   <div class="stats"><div class="stat"><b>${n}/30</b><span>dərs</span></div><div class="stat"><b>${streak()}</b><span>gün ardıcıl</span></div></div></div>
+  <div class="bar" style="margin-top:12px"><i style="width:${n/30*100}%"></i></div>
+  <div class="card">${cta}</div>
+  <div class="card"><h3>Proqram</h3><div class="grid">${DAYS.map((x,i)=>{const s=status(i+1);
+    return `<button class="day ${s==='done'?'done':s==='open'?'now':'lock'}" ${s==='done'||s==='open'?'':'disabled'} onclick="lesson(${i+1})" title="${x.t}" aria-label="Gün ${i+1}: ${x.t}">${i+1}<small>${s==='done'?'✓':s==='open'?'bu gün':s==='tomorrow'?'sabah':'🔒'}</small></button>`}).join('')}</div></div>
+  <div class="card"><h3>Rənglərin mənası</h3>${legend()}</div>
+  <footer><button class="ghost sm" onclick="resetAll()">İrəliləyişi sıfırla</button></footer>`;
+  if(st==='tomorrow'){const tick=()=>{const now=new Date(),m=new Date(now);m.setHours(24,0,0,0);const s=Math.floor((m-now)/1e3);const e=document.getElementById('cd');
+    if(s<=1){home();return}if(e)e.textContent=`Açılmasına: ${Math.floor(s/3600)} saat ${Math.floor(s%3600/60)} dəq`};tick();timer=setInterval(tick,30000)}
+}
+function resetAll(){if(confirm('Bütün irəliləyiş silinsin?')){S={done:{}};save();home()}}
+
+function stage(an){
+  if(an.a==='pop')return `<div class="stage"><div class="ar big pop">${an.l.split(' ').map((x,i)=>`<span style="animation-delay:${i*.18}s">${x}</span>`).join('')}</div></div>`;
+  if(an.a==='beats')return `<div class="stage" data-beats="${an.n}"><div class="ar big bw">${arHTML(an.w)}</div><div class="wave">${an.nasal?'<i></i>'.repeat(9):''}</div><div class="dots">${'<span class="dot"></span>'.repeat(an.n)}</div><div class="cap">${an.cap||''}${an.nasal?' · burundan':''}</div></div>`;
+  if(an.a==='morph')return `<div class="stage"><div class="morph"><div><span class="tag">${an.l1}</span><span class="ar big">${arHTML(an.from)}</span></div><div><span class="tag b">${an.l2}</span><span class="ar big">${arHTML(an.to)}</span></div></div></div>`;
+  if(an.a==='bounce')return `<div class="stage"><div class="ar huge"><span class="bounce">${an.l}</span></div><div class="ar" style="font-size:34px">${arHTML(an.w)}</div><div class="cap">${an.cap||''}</div></div>`;
+  if(an.a==='weight')return `<div class="stage"><div class="pair"><div><div class="ar huge"><span class="heavy">${an.heavy}</span></div><span class="tag">${an.lh}</span></div><div><div class="ar huge"><span class="light">${an.light}</span></div><span class="tag b">${an.ll}</span></div></div></div>`;
+  return '';
+}
+function startBeats(){clearInterval(timer);const st=app.querySelector('[data-beats]');if(!st)return;
+  const n=+st.dataset.beats,dots=[...st.querySelectorAll('.dot')],w=st.querySelector('.bw'),wv=st.querySelector('.wave');let i=0;
+  timer=setInterval(()=>{dots.forEach((d,k)=>d.classList.toggle('on',k<i));const on=i>0&&i<=n;w.classList.toggle('hold',on);wv.classList.toggle('on',on);i=(i+1)%(n+3)},550)}
+
+let L=null; // cari dərs vəziyyəti
+function lesson(n){const s=status(n);if(s!=='done'&&s!=='open')return;
+  const d=DAYS[n-1];L={n,d,step:0,steps:[...d.slides.map((_,i)=>['slide',i]),['ex'],['read'],['quiz']],quiz:null};render();window.scrollTo(0,0)}
+function go(k){L.step+=k;if(L.step<0){home();return}render();window.scrollTo(0,0)}
+function render(){clearInterval(timer);aud.pause();if(curBtn){curBtn=null;queue=[]}
+  const {n,d,step,steps}=L,[kind,idx]=steps[step];let body='';
+  if(kind==='slide'){const s=d.slides[idx];body=`<h2>${s.h}</h2>${stage(s.an)}<div>${s.p}</div>`}
+  else if(kind==='ex'){body=`<h2>Qurandan nümunələr</h2><p class="mute">▶ düyməsi həmin ayəni qari Mahmud Xəlil əl-Husarinin səsi ilə oxudur. Dinlə, sonra özün təkrarla.</p>`+
+    d.ex.map((e,i)=>`<div class="ex"><div><div class="ar">${arHTML(e.a)}</div><div class="mute">${e.tr||''} — <b>${e.r}</b>${e.ref?` · ${e.ref[0]}:${e.ref[1]}`:''}</div></div>${e.ref?`<button class="play" aria-label="Dinlə" onclick="play([url(${e.ref[0]},${e.ref[1]})],this)">▶</button>`:''}</div>`).join('')+
+    `<div class="mute" id="audmsg"></div><div style="margin-top:12px">${legend()}</div>`}
+  else if(kind==='read'){const su=SUR[d.read];body=`<h2>Oxu məşqi: ${su.n} surəsi</h2><div class="note">${d.task}</div>
+    <button class="sm ghost" onclick="play(SUR[${d.read}].a.map((_,i)=>url(${d.read},i+1)),this)">▶</button> <span class="mute">hamısını dinlə</span>`+
+    su.a.map((a,i)=>`<div class="ayah"><button class="play ghost" aria-label="Ayə ${i+1} dinlə" onclick="play([url(${d.read},${i+1})],this)">▶</button><div class="ar">${arHTML(a,true)} <span class="mute" style="font-size:16px">﴿${i+1}﴾</span></div></div>`).join('')+
+    `<div class="mute" id="audmsg"></div><div style="margin-top:12px">${legend()}</div><p class="mute">Rənglər avtomatik qoyulub: nun/mim sakin qaydaları, ğunnə, qəlqələ və uzun mədd işarəsi. Hələ keçmədiyin rəngləri sonrakı günlərdə öyrənəcəksən.</p>`}
+  else{body=quizHTML()}
+  const last=kind==='quiz';
+  app.innerHTML=`<div class="row sp"><button class="ghost sm" onclick="home()">← Ana səhifə</button><span class="mute">Gün ${n} · ${step+1}/${steps.length}</span></div>
+   <div class="bar" style="margin:10px 0"><i style="width:${(step+1)/steps.length*100}%"></i></div>
+   <div class="mute">${d.t}</div><div class="card">${body}</div>
+   <div class="row sp"><button class="ghost" onclick="go(-1)">Geri</button>${last?'':'<button onclick="go(1)">Növbəti</button>'}</div>`;
+  startBeats();
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function buildQuiz(){const d=L.d,allR=[...new Set(DAYS.flatMap(x=>x.ex.map(e=>e.r)))];
+  const qs=d.quiz.map(q=>({q:q.q,o:shuffle(q.o.map((t,i)=>({t,ok:i===q.c})))}));
+  shuffle(d.ex).slice(0,2).forEach(e=>{const wrong=shuffle(allR.filter(r=>r!==e.r)).slice(0,2);
+    qs.push({q:`Rəngli hissədə hansı qayda var? <span class="ar" style="font-size:30px">${arHTML(e.a)}</span>`,o:shuffle([{t:e.r,ok:true},...wrong.map(t=>({t,ok:false}))])})});
+  L.quiz={qs,i:0,score:0,ans:null}}
+function quizHTML(){if(!L.quiz)buildQuiz();const z=L.quiz;
+  if(z.i>=z.qs.length){const pass=z.score>=Math.ceil(z.qs.length*.6);let msg='';
+    if(pass){const first=!S.done[L.n];if(first){S.done[L.n]=today();save()}
+      msg=`<h2>Əla! ${z.score}/${z.qs.length} ✓</h2><p>${first?(L.n<30?'Gün '+L.n+' tamamlandı. Növbəti dərs sabah açılacaq.':'30 günlük proqram tamamlandı! 🎉'):'Təkrar uğurla keçdi.'}</p><button onclick="home()">Ana səhifəyə</button>`}
+    else msg=`<h2>${z.score}/${z.qs.length}</h2><p>Keçmək üçün ən azı ${Math.ceil(z.qs.length*.6)} düzgün cavab lazımdır. İzaha bir də bax və yenidən cəhd et.</p><div class="row"><button onclick="L.quiz=null;L.step=0;render()">Dərsə qayıt</button><button class="ghost" onclick="L.quiz=null;render()">Testi təkrarla</button></div>`;
+    return msg}
+  const q=z.qs[z.i];
+  return `<h2>Test · sual ${z.i+1}/${z.qs.length}</h2><p>${q.q}</p>`+q.o.map((o,k)=>`<button class="opt ${z.ans!==null?(o.ok?'ok':k===z.ans?'no':''):''}" ${z.ans!==null?'disabled':''} onclick="answer(${k})"><span ${/[\u0600-\u06FF]/.test(o.t)?'class="ar"':''}>${o.t}</span></button>`).join('')+
+   (z.ans!==null?`<p><b>${q.o[z.ans].ok?'Düzdür ✓':'Səhvdir ✗'}</b></p><button onclick="L.quiz.i++;L.quiz.ans=null;render()">Davam</button>`:'')}
+function answer(k){const z=L.quiz;z.ans=k;if(z.qs[z.i].o[k].ok)z.score++;render()}
+home();
+</script>
+</body>
+</html>
